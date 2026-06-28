@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitLife Health Tracker</title>
+  <meta name="description" content="FitLife Health Tracker — track your steps, calories, sleep, water intake and get AI-powered health insights powered by Claude." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f0f0;
+      --card: #ffffff;
+      --border: #ddd;
+      --primary: #5B4FCF;
+      --primary-hover: #4a3fb8;
+      --primary-text: #ffffff;
+      --text: #1a1a1a;
+      --text-muted: #666;
+      --text-light: #999;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-border: #fcd34d;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --red-border: #fca5a5;
+      --gray-badge: #6b7280;
+      --gray-badge-bg: #f3f4f6;
+      --gray-badge-border: #d1d5db;
+      --radius-card: 8px;
+      --radius-input: 6px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* ── HEADER ─────────────────────────────────── */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: white;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .api-section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .api-section label {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .api-section input[type="text"] {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      padding: 7px 10px;
+      font-size: 13px;
+      width: 240px;
+      outline: none;
+      color: var(--text);
+      background: var(--card);
+      transition: border-color 0.15s;
+    }
+
+    .api-section input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(91,79,207,0.1);
+    }
+
+    /* ── BUTTONS ────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-input);
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s, opacity 0.15s;
+      white-space: nowrap;
+      font-family: inherit;
+      line-height: 1;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+    .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 2px 6px rgba(91,79,207,0.3); }
+    .btn-primary:active { background: #3d3399; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-outline:hover { background: #f5f3ff; }
+
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* ── NAVIGATION ─────────────────────────────── */
+    nav {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      padding: 0 24px;
+    }
+
+    .nav-tab {
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: inherit;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+
+    .nav-tab:hover { color: var(--primary); background: #f8f7ff; }
+
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* ── MAIN CONTENT ───────────────────────────── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 24px;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── CARDS ──────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-sm { padding: 18px 20px; }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .section-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    /* ── DASHBOARD ──────────────────────────────── */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      font-size: 18px;
+    }
+
+    .metric-icon.steps   { background: #ede9fe; }
+    .metric-icon.cal     { background: #fce7f3; }
+    .metric-icon.water   { background: #dbeafe; }
+    .metric-icon.sleep   { background: #fef3c7; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .metric-unit {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .ai-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      padding: 16px;
+      min-height: 80px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+
+    .ai-generating {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .ai-error { color: var(--red); }
+
+    /* ── FORM STYLES ────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--card);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(91,79,207,0.1);
+    }
+
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    /* ── TABLE ──────────────────────────────────── */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead {
+      background: #f9f9f9;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 11px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fafafa; }
+
+    /* ── BADGES ─────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid;
+    }
+
+    .badge-good   { color: var(--green); background: var(--green-bg); border-color: var(--green-border); }
+    .badge-amber  { color: var(--amber); background: var(--amber-bg); border-color: var(--amber-border); }
+    .badge-poor   { color: var(--red);   background: var(--red-bg);   border-color: var(--red-border);   }
+    .badge-gray   { color: var(--gray-badge); background: var(--gray-badge-bg); border-color: var(--gray-badge-border); }
+    .badge-green  { color: var(--green); background: var(--green-bg); border-color: var(--green-border); }
+
+    /* ── DIET / RISK TABS ───────────────────────── */
+    .diet-form, .risk-form { margin-bottom: 0; }
+
+    .response-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      padding: 18px;
+      min-height: 100px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.75;
+      white-space: pre-wrap;
+      margin-top: 16px;
+    }
+
+    /* ── MILESTONES ─────────────────────────────── */
+    .milestones-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .milestone-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .milestone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .milestone-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .milestone-divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 14px;
+    }
+
+    .milestone-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .milestone-file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: var(--card);
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .milestone-file-label:hover { border-color: var(--primary); color: var(--primary); }
+
+    .milestone-file-input { display: none; }
+
+    .milestone-filename {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .milestone-saved {
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 500;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .milestone-saved.visible { display: block; }
+
+    /* ── DIVIDER ────────────────────────────────── */
+    hr.divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    /* ── UTILITY ────────────────────────────────── */
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-4 { margin-bottom: 16px; }
+    .mb-6 { margin-bottom: 24px; }
+    .mt-4 { margin-top: 16px; }
+    .text-sm { font-size: 13px; }
+    .text-muted { color: var(--text-muted); }
+    .font-bold { font-weight: 700; }
+
+    /* ── SAVE TOAST ─────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ─────────────────────────────── */
+    @media (max-width: 640px) {
+      .header-inner { height: auto; padding: 12px 0; }
+      .brand-name { font-size: 16px; }
+      .api-section input[type="text"] { width: 160px; }
+      main { padding: 20px 16px; }
+      .nav-tab { padding: 12px 14px; font-size: 13px; }
+      .metric-value { font-size: 24px; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 420px) {
+      .api-section input[type="text"] { width: 130px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/>
+          <path d="M8 12l2.5 2.5L16 9"/>
+        </svg>
+      </div>
+      <span class="brand-name">FitLife Health Tracker</span>
+    </div>
+
+    <div class="api-section">
+      <label for="api-key-input">Anthropic API Key:</label>
+      <input
+        type="text"
+        id="api-key-input"
+        placeholder="Enter Anthropic API Key (sk-ant-...)"
+        autocomplete="off"
+      />
+      <button class="btn btn-primary btn-sm" onclick="saveApiKey()">Save</button>
+    </div>
+  </div>
+</header>
+
+<!-- ── NAVIGATION ───────────────────────────────────── -->
+<nav>
+  <div class="nav-inner">
+    <button class="nav-tab active" id="tab-btn-dashboard"    onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="nav-tab"        id="tab-btn-log"          onclick="switchTab('log')">Log Metrics</button>
+    <button class="nav-tab"        id="tab-btn-diet"         onclick="switchTab('diet')">Diet Suggestions</button>
+    <button class="nav-tab"        id="tab-btn-risk"         onclick="switchTab('risk')">Health Risk Prediction</button>
+    <button class="nav-tab"        id="tab-btn-milestones"   onclick="switchTab('milestones')">Milestones Progress</button>
+  </div>
+</nav>
+
+<!-- ── MAIN ─────────────────────────────────────────── -->
+<main>
+
+  <!-- ═══════════════════════════════════════════════
+       TAB 1 — DASHBOARD
+  ═══════════════════════════════════════════════════ -->
+  <div id="tab-dashboard" class="tab-content active">
+    <h1 class="section-title">Dashboard</h1>
+    <p class="section-subtitle">Your daily health overview at a glance.</p>
+
+    <!-- Metric Cards -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon steps">🚶</div>
+        <div class="metric-label">Steps Today</div>
+        <div class="metric-value" id="dash-steps">7,240</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon cal">🔥</div>
+        <div class="metric-label">Calories Burned</div>
+        <div class="metric-value" id="dash-cals">318<span class="metric-unit">kcal</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon water">💧</div>
+        <div class="metric-label">Water Intake</div>
+        <div class="metric-value" id="dash-water">1.8<span class="metric-unit">L</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon sleep">🌙</div>
+        <div class="metric-label">Sleep Last Night</div>
+        <div class="metric-value" id="dash-sleep">6.5<span class="metric-unit">hrs</span></div>
+      </div>
+    </div>
+
+    <!-- AI Summary -->
+    <div class="card">
+      <div class="card-title">AI Daily Summary</div>
+      <div class="card-subtitle">Get a personalised health summary powered by Claude AI.</div>
+      <div class="ai-box" id="ai-summary-box">Your AI summary will appear here. Click the button below to generate one.</div>
+      <button class="btn btn-primary" id="summary-btn" onclick="getDailySummary()">✨ Get AI Summary</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TAB 2 — LOG METRICS
+  ═══════════════════════════════════════════════════ -->
+  <div id="tab-log" class="tab-content">
+    <h1 class="section-title">Log Metrics</h1>
+    <p class="section-subtitle">Record your daily health metrics and track your progress over time.</p>
+
+    <div class="card mb-6">
+      <div class="card-title">Add New Entry</div>
+      <div class="card-subtitle">Fill in your today's data and save it to the log.</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="log-steps">Steps</label>
+          <input type="number" id="log-steps" placeholder="e.g. 8000" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="log-cals-eaten">Calories Eaten (kcal)</label>
+          <input type="number" id="log-cals-eaten" placeholder="e.g. 1800" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="log-cals-burned">Calories Burned (kcal)</label>
+          <input type="number" id="log-cals-burned" placeholder="e.g. 350" min="0" />
+        </div>
+        <div class="form-group">
+          <label for="log-water">Water (L)</label>
+          <input type="number" id="log-water" placeholder="e.g. 2.0" min="0" step="0.1" />
+        </div>
+        <div class="form-group">
+          <label for="log-sleep">Sleep (hrs)</label>
+          <input type="number" id="log-sleep" placeholder="e.g. 7.5" min="0" step="0.5" />
+        </div>
+        <div class="form-group">
+          <label for="log-weight">Weight (kg)</label>
+          <input type="number" id="log-weight" placeholder="e.g. 72" min="0" step="0.1" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveEntry()">💾 Save Entry</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table id="log-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Steps</th>
+            <th>Sleep (hrs)</th>
+            <th>Water (L)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="log-tbody">
+          <!-- rows inserted by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TAB 3 — DIET SUGGESTIONS
+  ═══════════════════════════════════════════════════ -->
+  <div id="tab-diet" class="tab-content">
+    <h1 class="section-title">Diet Suggestions</h1>
+    <p class="section-subtitle">Get a personalised 1-day meal plan tailored to your goals and preferences.</p>
+
+    <div class="card">
+      <div class="card-title">Your Preferences</div>
+      <div class="card-subtitle">Tell us about your goals and dietary needs.</div>
+      <div class="form-grid diet-form">
+        <div class="form-group">
+          <label for="diet-goal">Goal</label>
+          <select id="diet-goal">
+            <option value="Lose weight">Lose weight</option>
+            <option value="Gain muscle">Gain muscle</option>
+            <option value="Stay healthy">Stay healthy</option>
+            <option value="Improve energy">Improve energy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="diet-type">Diet Type</label>
+          <select id="diet-type">
+            <option value="Vegetarian">Vegetarian</option>
+            <option value="Non-vegetarian">Non-vegetarian</option>
+            <option value="Vegan">Vegan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="diet-allergies">Allergies</label>
+          <input type="text" id="diet-allergies" placeholder="e.g. nuts, dairy (or leave blank)" />
+        </div>
+      </div>
+      <button class="btn btn-primary" id="diet-btn" onclick="getDietPlan()">🥗 Get AI Diet Plan</button>
+
+      <div class="response-box" id="diet-response" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TAB 4 — HEALTH RISK PREDICTION
+  ═══════════════════════════════════════════════════ -->
+  <div id="tab-risk" class="tab-content">
+    <h1 class="section-title">Health Risk Prediction</h1>
+    <p class="section-subtitle">Receive an AI-powered assessment of potential health risks based on your profile.</p>
+
+    <div class="card">
+      <div class="card-title">Your Health Profile</div>
+      <div class="card-subtitle">Enter your details for a personalised risk analysis.</div>
+      <div class="form-grid risk-form">
+        <div class="form-group">
+          <label for="risk-age">Age</label>
+          <input type="number" id="risk-age" placeholder="e.g. 35" min="1" max="120" />
+        </div>
+        <div class="form-group">
+          <label for="risk-bmi">BMI</label>
+          <input type="number" id="risk-bmi" placeholder="e.g. 24.5" min="10" max="60" step="0.1" />
+        </div>
+        <div class="form-group">
+          <label for="risk-sleep">Avg Sleep (hrs/night)</label>
+          <input type="number" id="risk-sleep" placeholder="e.g. 7" min="0" max="24" step="0.5" />
+        </div>
+        <div class="form-group">
+          <label for="risk-smoker">Smoker</label>
+          <select id="risk-smoker">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+            <option value="Ex-smoker">Ex-smoker</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="risk-activity">Activity Level</label>
+          <select id="risk-activity">
+            <option value="Sedentary">Sedentary</option>
+            <option value="Lightly active">Lightly active</option>
+            <option value="Moderately active">Moderately active</option>
+            <option value="Very active">Very active</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="risk-btn" onclick="predictRisk()">⚕️ Predict Health Risks</button>
+
+      <div class="response-box" id="risk-response" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TAB 5 — MILESTONES PROGRESS
+  ═══════════════════════════════════════════════════ -->
+  <div id="tab-milestones" class="tab-content">
+    <h1 class="section-title">Milestones Progress</h1>
+    <p class="section-subtitle">Submit your milestone reports and track your progress.</p>
+
+    <div class="milestones-list" id="milestones-list">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ── SCRIPT ─────────────────────────────────────── -->
+<script>
+  /* ─── API KEY ──────────────────────────────────── */
+  (function loadApiKey() {
+    const saved = localStorage.getItem('fitlife_api_key');
+    if (saved) document.getElementById('api-key-input').value = saved;
+  })();
+
+  function saveApiKey() {
+    const key = document.getElementById('api-key-input').value.trim();
+    if (!key) { showToast('Please enter an API key first.'); return; }
+    localStorage.setItem('fitlife_api_key', key);
+    showToast('API key saved ✓');
+  }
+
+  /* ─── TOAST ─────────────────────────────────────── */
+  function showToast(msg, duration = 2500) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  /* ─── TAB SWITCHING ─────────────────────────────── */
+  const TABS = ['dashboard', 'log', 'diet', 'risk', 'milestones'];
+
+  function switchTab(name) {
+    TABS.forEach(id => {
+      document.getElementById('tab-' + id).classList.toggle('active', id === name);
+      document.getElementById('tab-btn-' + id).classList.toggle('active', id === name);
+    });
+  }
+
+  /* ─── CLAUDE API ─────────────────────────────────── */
+  async function callClaude(prompt) {
+    const API_KEY = document.getElementById('api-key-input').value.trim();
+    if (!API_KEY) { alert('Please enter your Anthropic API Key first.'); return null; }
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message || 'API error');
+    return data.content.map(b => b.text || '').join('\n');
+  }
+
+  /* ─── TAB 1: DAILY SUMMARY ──────────────────────── */
+  async function getDailySummary() {
+    const box = document.getElementById('ai-summary-box');
+    const btn = document.getElementById('summary-btn');
+    box.className = 'ai-box ai-generating';
+    box.textContent = 'Generating...';
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating...';
+    try {
+      const prompt =
+        'You are a friendly fitness coach. Give a brief daily health summary in 4-5 lines for a person who walked 7,240 steps, burned 318 kcal, drank 1.8L water, and slept 6.5 hours. Give practical tips. Be encouraging.';
+      const result = await callClaude(prompt);
+      if (result) {
+        box.className = 'ai-box';
+        box.textContent = result;
+      } else {
+        box.className = 'ai-box ai-error';
+        box.textContent = 'Could not reach AI. Please try again.';
+      }
+    } catch (e) {
+      box.className = 'ai-box ai-error';
+      box.textContent = 'Could not reach AI. Please try again.';
+    }
+    btn.disabled = false;
+    btn.textContent = '✨ Get AI Summary';
+  }
+
+  /* ─── TAB 2: LOG METRICS ─────────────────────────── */
+  const exampleRows = [
+    { date: '2025-06-25', steps: 9100, sleep: 7.5, water: 2.2 },
+    { date: '2025-06-26', steps: 3800, sleep: 4.8, water: 1.2 },
+    { date: '2025-06-27', steps: 6500, sleep: 6.0, water: 1.7 }
+  ];
+
+  function computeStatus(steps, sleep, water) {
+    if (steps > 8000 && sleep >= 7 && water >= 2) return 'Good';
+    if (steps < 4000 || sleep < 5) return 'Poor';
+    return 'Average';
+  }
+
+  function badgeHTML(status) {
+    const cls = status === 'Good' ? 'badge-good' : status === 'Poor' ? 'badge-poor' : 'badge-amber';
+    const icon = status === 'Good' ? '●' : status === 'Poor' ? '●' : '●';
+    return `<span class="badge ${cls}">${icon} ${status}</span>`;
+  }
+
+  function buildRow(date, steps, sleep, water) {
+    const status = computeStatus(Number(steps), Number(sleep), Number(water));
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${date}</td>
+      <td>${Number(steps).toLocaleString()}</td>
+      <td>${Number(sleep).toFixed(1)}</td>
+      <td>${Number(water).toFixed(1)} L</td>
+      <td>${badgeHTML(status)}</td>
+    `;
+    return tr;
+  }
+
+  function initLogTable() {
+    const tbody = document.getElementById('log-tbody');
+    tbody.innerHTML = '';
+    exampleRows.forEach(r => {
+      tbody.appendChild(buildRow(r.date, r.steps, r.sleep, r.water));
+    });
+  }
+
+  function saveEntry() {
+    const steps = document.getElementById('log-steps').value.trim();
+    const water = document.getElementById('log-water').value.trim();
+    const sleep = document.getElementById('log-sleep').value.trim();
+
+    if (!steps || !sleep || !water) {
+      showToast('Please fill in Steps, Sleep, and Water at minimum.');
+      return;
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const tbody = document.getElementById('log-tbody');
+    const newRow = buildRow(today, steps, sleep, water);
+    tbody.insertBefore(newRow, tbody.firstChild);
+
+    // Update dashboard metrics
+    document.getElementById('dash-steps').textContent = Number(steps).toLocaleString();
+    const cBurned = document.getElementById('log-cals-burned').value.trim();
+    if (cBurned) document.getElementById('dash-cals').innerHTML = cBurned + '<span class="metric-unit">kcal</span>';
+    document.getElementById('dash-water').innerHTML = Number(water).toFixed(1) + '<span class="metric-unit">L</span>';
+    document.getElementById('dash-sleep').innerHTML = Number(sleep).toFixed(1) + '<span class="metric-unit">hrs</span>';
+
+    // Clear inputs
+    ['log-steps','log-cals-eaten','log-cals-burned','log-water','log-sleep','log-weight'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+
+    showToast('Entry saved ✓');
+  }
+
+  /* ─── TAB 3: DIET SUGGESTIONS ────────────────────── */
+  async function getDietPlan() {
+    const goal      = document.getElementById('diet-goal').value;
+    const dietType  = document.getElementById('diet-type').value;
+    const allergies = document.getElementById('diet-allergies').value.trim() || 'none';
+    const box       = document.getElementById('diet-response');
+    const btn       = document.getElementById('diet-btn');
+
+    box.style.display = 'block';
+    box.className = 'response-box ai-generating';
+    box.textContent = 'Generating your personalised meal plan...';
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating...';
+
+    try {
+      const prompt = `You are a certified nutritionist. Create a simple 1-day meal plan (breakfast, lunch, dinner, snack) for someone whose goal is to ${goal}. Diet preference: ${dietType}. Allergies: ${allergies}. Include calorie estimates. Format clearly.`;
+      const result = await callClaude(prompt);
+      if (result) {
+        box.className = 'response-box';
+        box.textContent = result;
+      } else {
+        box.className = 'response-box ai-error';
+        box.textContent = 'Could not reach AI. Please try again.';
+      }
+    } catch (e) {
+      box.className = 'response-box ai-error';
+      box.textContent = 'Could not reach AI. Please try again.';
+    }
+
+    btn.disabled = false;
+    btn.textContent = '🥗 Get AI Diet Plan';
+  }
+
+  /* ─── TAB 4: HEALTH RISK PREDICTION ─────────────── */
+  async function predictRisk() {
+    const age      = document.getElementById('risk-age').value.trim();
+    const bmi      = document.getElementById('risk-bmi').value.trim();
+    const sleep    = document.getElementById('risk-sleep').value.trim();
+    const smoker   = document.getElementById('risk-smoker').value;
+    const activity = document.getElementById('risk-activity').value;
+    const box      = document.getElementById('risk-response');
+    const btn      = document.getElementById('risk-btn');
+
+    if (!age || !bmi || !sleep) {
+      showToast('Please fill in Age, BMI, and Sleep hours.');
+      return;
+    }
+
+    box.style.display = 'block';
+    box.className = 'response-box ai-generating';
+    box.textContent = 'Analysing your health profile...';
+    btn.disabled = true;
+    btn.textContent = '⏳ Analysing...';
+
+    try {
+      const prompt = `You are a health risk analyst. Predict health risks for: Age ${age}, BMI ${bmi}, avg sleep ${sleep} hrs/night, smoker: ${smoker}, activity: ${activity}. List 3-4 risks with level (low/medium/high) and one prevention tip each. Add disclaimer: not medical advice.`;
+      const result = await callClaude(prompt);
+      if (result) {
+        box.className = 'response-box';
+        box.textContent = result;
+      } else {
+        box.className = 'response-box ai-error';
+        box.textContent = 'Could not reach AI. Please try again.';
+      }
+    } catch (e) {
+      box.className = 'response-box ai-error';
+      box.textContent = 'Could not reach AI. Please try again.';
+    }
+
+    btn.disabled = false;
+    btn.textContent = '⚕️ Predict Health Risks';
+  }
+
+  /* ─── TAB 5: MILESTONES ──────────────────────────── */
+  const MILESTONES = [
+    'Database Design',
+    'User Authentication',
+    'Tracking Modules',
+    'AI Integration',
+    'Dashboard Creation',
+    'Testing and Documentation'
+  ];
+
+  function milestoneKey(name) {
+    return 'milestone_' + name.replace(/\s+/g, '_').toLowerCase();
+  }
+
+  function renderMilestones() {
+    const container = document.getElementById('milestones-list');
+    container.innerHTML = '';
+
+    MILESTONES.forEach((name, idx) => {
+      const key       = milestoneKey(name);
+      const saved     = JSON.parse(localStorage.getItem(key) || 'null');
+      const completed = saved && saved.completed;
+      const filename  = saved && saved.filename ? saved.filename : '';
+
+      const card = document.createElement('div');
+      card.className = 'milestone-card';
+      card.id = 'milestone-card-' + idx;
+
+      const badgeCls  = completed ? 'badge-green' : 'badge-gray';
+      const badgeTxt  = completed ? '✓ Completed'  : 'Pending';
+      const btnTxt    = completed ? '✓ Completed'  : 'Mark as Complete';
+      const btnDisabled = completed ? 'disabled' : '';
+      const savedTxt  = completed && filename
+        ? `<div class="milestone-saved visible" id="milestone-saved-${idx}">✓ File saved: ${escapeHTML(filename)}</div>`
+        : `<div class="milestone-saved" id="milestone-saved-${idx}"></div>`;
+
+      card.innerHTML = `
+        <div class="milestone-header">
+          <span class="milestone-name">${escapeHTML(name)}</span>
+          <span class="badge ${badgeCls}" id="milestone-badge-${idx}">${badgeTxt}</span>
+        </div>
+        <div class="milestone-divider"></div>
+        <div class="milestone-actions">
+          <label class="milestone-file-label" for="milestone-file-${idx}">
+            📎 Upload File
+          </label>
+          <input
+            class="milestone-file-input"
+            type="file"
+            id="milestone-file-${idx}"
+            accept=".pdf,.png,.jpg,.jpeg,.zip,.docx"
+            onchange="onFileSelect(${idx})"
+          />
+          <div id="milestone-filename-${idx}" class="milestone-filename">${filename ? '📄 ' + escapeHTML(filename) : ''}</div>
+          <button
+            class="btn btn-primary btn-sm"
+            id="milestone-btn-${idx}"
+            onclick="markComplete(${idx}, '${escapeHTML(name)}')"
+            ${btnDisabled}
+          >${btnTxt}</button>
+        </div>
+        ${savedTxt}
+      `;
+
+      container.appendChild(card);
+    });
+  }
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function onFileSelect(idx) {
+    const input = document.getElementById('milestone-file-' + idx);
+    const label = document.getElementById('milestone-filename-' + idx);
+    if (input.files && input.files[0]) {
+      label.textContent = '📄 ' + input.files[0].name;
+    } else {
+      label.textContent = '';
+    }
+  }
+
+  function markComplete(idx, name) {
+    const input = document.getElementById('milestone-file-' + idx);
+    if (!input.files || !input.files[0]) {
+      alert('Please upload a file before marking as complete.');
+      return;
+    }
+
+    const filename = input.files[0].name;
+    const key = milestoneKey(name);
+
+    // Persist
+    localStorage.setItem(key, JSON.stringify({ completed: true, filename }));
+
+    // Update badge
+    const badge = document.getElementById('milestone-badge-' + idx);
+    badge.className = 'badge badge-green';
+    badge.textContent = '✓ Completed';
+
+    // Update button
+    const btn = document.getElementById('milestone-btn-' + idx);
+    btn.textContent = '✓ Completed';
+    btn.disabled = true;
+
+    // Show saved message
+    const savedDiv = document.getElementById('milestone-saved-' + idx);
+    savedDiv.textContent = '✓ File saved: ' + filename;
+    savedDiv.classList.add('visible');
+
+    showToast('Milestone "' + name + '" marked complete ✓');
+  }
+
+  /* ─── INIT ───────────────────────────────────────── */
+  initLogTable();
+  renderMilestones();
+</script>
+</body>
+</html>
